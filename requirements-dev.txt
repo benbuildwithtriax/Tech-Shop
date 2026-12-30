@@ -1,0 +1,7 @@
+# Development and test dependencies (includes the runtime ones):
+#     pip install -r requirements-dev.txt
+#     python -m playwright install chromium     # once, for the browser tests
+-r requirements.txt
+pytest==9.1.1
+playwright==1.66.1
+pip-audit

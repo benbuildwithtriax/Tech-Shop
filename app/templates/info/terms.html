@@ -1,0 +1,24 @@
+{% extends "info/_layout.html" %}
+{% block article %}
+<h1 class="h1">Terms of sale</h1>
+<p class="lead">The terms that apply when you order from Tech Shop.</p>
+{% if demo_mode %}<p class="notice notice-info"><span>This is a demonstration store. Orders placed here are not real: nothing is charged and nothing is delivered.</span></p>{% endif %}
+
+<h2>Ordering</h2>
+<p>Placing an order is an offer to buy the products in it at the prices shown. We accept the offer when payment is confirmed, and email you a receipt. If we cannot fulfil an order, we cancel it and refund any payment in full.</p>
+
+<h2>Prices and payment</h2>
+<p>Prices are in Nigerian naira and include applicable taxes. Delivery fees are shown before you pay. An unpaid order holds its items for {{ config.PAYMENT_HOLD_MINUTES }} minutes and is then cancelled automatically.</p>
+
+<h2>Delivery</h2>
+<p>We deliver within Nigeria to the address you give at checkout. Delivery times are estimates. Responsibility for the products passes to you when they are delivered to that address.</p>
+
+<h2>Cancellations, returns and refunds</h2>
+<p>You can cancel an order before it ships by contacting us with its order number. After delivery, the <a class="link" href="/help#returns">returns and warranty policy</a> applies. Refunds are made to the original payment method.</p>
+
+<h2>Accounts and reviews</h2>
+<p>Keep your password private; you are responsible for activity on your account. Reviews must be about your own experience of the product. We may remove reviews that are abusive, misleading or unrelated to the product.</p>
+
+<h2>Changes</h2>
+<p>We may update these terms. The version shown here when you place an order is the one that applies to it.</p>
+{% endblock %}

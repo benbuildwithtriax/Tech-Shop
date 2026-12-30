@@ -1,0 +1,80 @@
+{# Shared building blocks. Product cards rendered here and the ones built
+   in the browser (static/js/lib/ui.js: productCard) must stay in step. #}
+
+{% macro icon(name, class="") -%}
+<svg class="icon {{ class }}" aria-hidden="true" focusable="false"><use href="/static/img/icons.svg?v={{ asset_v }}#{{ name }}"/></svg>
+{%- endmacro %}
+
+{% macro price(amount, class="") -%}
+<span class="price {{ class }}"><span class="cur">₦</span>{{ "{:,}".format(amount|int) }}</span>
+{%- endmacro %}
+
+{% macro stars(value) -%}
+<span class="stars" aria-hidden="true">
+  {%- for n in range(1, 6) -%}
+  <svg class="icon{% if value < n - 0.5 %} off{% endif %}"><use href="/static/img/icons.svg?v={{ asset_v }}#star"/></svg>
+  {%- endfor -%}
+</span>
+{%- endmacro %}
+
+{% macro rating(item) -%}
+{% if item.review_count %}
+<span class="rating">{{ stars(item.rating_avg) }}<b>{{ item.rating_avg }}</b><span>({{ item.review_count }})</span><span class="sr-only">Rated {{ item.rating_avg }} out of 5 from {{ item.review_count }} review{{ "" if item.review_count == 1 else "s" }}</span></span>
+{% else %}
+<span class="rating">No reviews yet</span>
+{% endif %}
+{%- endmacro %}
+
+{% macro product_card(item, eager=false) -%}
+<article class="pcard" data-product-id="{{ item.id }}">
+  <a class="pcard-media" href="{{ item.url }}" tabindex="-1" aria-hidden="true">
+    <img src="{{ item.image_url }}" alt="" width="600" height="600" {% if eager %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">
+  </a>
+  <div class="pcard-badges">
+    {% if item.stock <= 0 %}<span class="badge badge-ink">Sold out</span>
+    {% elif item.discount_percent %}<span class="badge badge-sale">−{{ item.discount_percent }}%</span>
+    {% elif item.is_new %}<span class="badge badge-new">New</span>{% endif %}
+  </div>
+  <div class="pcard-actions">
+    <button class="pcard-action" type="button" data-wish="{{ item.id }}" aria-pressed="false" aria-label="Save {{ item.name }} to wishlist">{{ icon("heart") }}</button>
+    <button class="pcard-action" type="button" data-compare="{{ item.id }}" aria-pressed="false" aria-label="Compare {{ item.name }}">{{ icon("scale") }}</button>
+  </div>
+  <div class="pcard-body">
+    {% if item.brand_name %}<p class="eyebrow">{{ item.brand_name }}</p>{% endif %}
+    <h3 class="pcard-name"><a href="{{ item.url }}">{{ item.name }}</a></h3>
+    {{ rating(item) }}
+    <div class="pcard-foot">
+      <p class="pcard-price">
+        {% if item.has_variants %}<span class="small muted">From</span> {% endif -%}
+        {{ price(item.price, "price-sale" if item.compare_at_price else "") }}
+        {% if item.compare_at_price %}<span class="sr-only">was</span> {{ price(item.compare_at_price, "price-was") }}{% endif %}
+      </p>
+      {% if item.stock <= 0 %}
+      <a class="btn btn-outline btn-sm" href="{{ item.url }}">View</a>
+      {% elif item.has_variants %}
+      <a class="btn btn-outline btn-sm" href="{{ item.url }}" aria-label="Choose options for {{ item.name }}">Options</a>
+      {% else %}
+      <button class="btn btn-sm" type="button" data-add="{{ item.id }}" aria-label="Add {{ item.name }} to cart">{{ icon("plus", "icon-sm") }}Add</button>
+      {% endif %}
+    </div>
+  </div>
+</article>
+{%- endmacro %}
+
+{% macro section_head(title, eyebrow=None, href=None, link_label="View all") -%}
+<header class="section-head">
+  <div>
+    {% if eyebrow %}<p class="eyebrow">{{ eyebrow }}</p>{% endif %}
+    <h2 class="h2">{{ title }}</h2>
+  </div>
+  {% if href %}<a class="section-link" href="{{ href }}">{{ link_label }}{{ icon("arrow-right", "icon-sm") }}</a>{% endif %}
+</header>
+{%- endmacro %}
+
+{% macro breadcrumbs(crumbs, current) -%}
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="/">Home</a>
+  {% for name, path in crumbs %}{{ icon("chevron-right") }}<a href="{{ path }}">{{ name }}</a>{% endfor %}
+  {{ icon("chevron-right") }}<span aria-current="page">{{ current }}</span>
+</nav>
+{%- endmacro %}

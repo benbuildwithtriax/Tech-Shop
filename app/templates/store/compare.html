@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% set title = "Compare products" %}{% set private_page = true %}
+{% block content %}
+<div class="container">
+  <div class="page-head"><h1 class="h1">Compare</h1><p class="lead">Up to four products side by side. Rows that differ are highlighted.</p></div>
+  <div data-compare-page aria-live="polite"><div class="skeleton sk-block"></div></div>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/pages/compare.js"></script>{% endblock %}

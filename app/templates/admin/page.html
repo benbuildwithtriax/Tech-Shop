@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import icon with context %}
+{% set title = admin_title ~ " · Admin" %}{% set private_page = true %}
+{% block styles %}<link rel="stylesheet" href="/static/css/admin.css?v={{ asset_v }}">{% endblock %}
+{% block body_class %}admin-body{% endblock %}
+{% set section = {"product": "products", "order": "orders", "customer": "customers"}.get(admin_page, admin_page) %}
+{% macro nav_link(key, href, label, glyph) -%}
+<a href="{{ href }}"{% if section == key %} aria-current="page"{% endif %}>{{ icon(glyph) }}<span>{{ label }}</span>{% if key == "orders" %}<span class="nav-count" data-nav-orders hidden></span>{% endif %}{% if key == "inventory" %}<span class="nav-count" data-nav-stock hidden></span>{% endif %}</a>
+{%- endmacro %}
+
+{% block chrome %}
+<div class="admin">
+  <aside class="admin-side" id="admin-nav" data-admin-nav>
+    <a class="logo" href="/admin" aria-label="{{ site_name }} admin"><img src="/static/img/logo-mark.svg" alt="" width="28" height="28"><span>Tech&nbsp;Shop</span><span class="badge">Admin</span></a>
+    <nav aria-label="Admin sections">
+      <p class="eyebrow">Overview</p>
+      {{ nav_link("dashboard", "/admin", "Dashboard", "home") }}
+      {{ nav_link("analytics", "/admin/analytics", "Analytics", "chart") }}
+      <p class="eyebrow">Sell</p>
+      {{ nav_link("orders", "/admin/orders", "Orders", "receipt") }}
+      {{ nav_link("customers", "/admin/customers", "Customers", "users") }}
+      {{ nav_link("promotions", "/admin/promotions", "Promo codes", "tag") }}
+      <p class="eyebrow">Catalogue</p>
+      {{ nav_link("products", "/admin/products", "Products", "box") }}
+      {{ nav_link("inventory", "/admin/inventory", "Inventory", "layers") }}
+      {{ nav_link("catalog", "/admin/catalog", "Categories and brands", "grid") }}
+      <p class="eyebrow">Store</p>
+      {{ nav_link("settings", "/admin/settings", "Settings", "settings") }}
+    </nav>
+    <div class="admin-side-foot">
+      <a href="/" target="_blank" rel="noopener">{{ icon("external") }}<span>View storefront</span></a>
+      <button type="button" data-theme-toggle>{{ icon("moon") }}<span data-theme-label>Dark theme</span></button>
+      <button type="button" data-logout>{{ icon("logout") }}<span>Sign out</span></button>
+      <p class="small muted" data-admin-user></p>
+    </div>
+  </aside>
+  <div class="admin-main">
+    <header class="admin-top">
+      <button class="icon-btn admin-menu" type="button" data-admin-menu aria-label="Open admin menu" aria-controls="admin-nav" aria-expanded="false">{{ icon("menu") }}</button>
+      <a class="logo" href="/admin"><img src="/static/img/logo-mark.svg" alt="" width="28" height="28"><span>Admin</span></a>
+    </header>
+    <div class="admin-readonly" data-readonly hidden role="note">{{ icon("eye", "icon-sm") }}<span><strong>Read-only demo.</strong> You can look around every admin screen. Saving is switched off and customer details are masked.</span></div>
+{% endblock %}
+
+{% block content %}
+    <div class="admin-content" data-admin data-page="{{ admin_page }}" data-record="{{ record_id if record_id is defined else '' }}" aria-live="polite">
+      <div class="skeleton sk-block"></div>
+    </div>
+{% endblock %}
+
+{% block footer %}
+  </div>
+</div>
+{% endblock %}
+
+{% block overlays %}
+<div class="scrim" data-scrim hidden></div>
+<div class="toasts" data-toasts role="status" aria-live="polite"></div>
+<div class="chart-tip" data-chart-tip hidden></div>
+{% endblock %}
+{% block app_script %}<script type="module" src="/static/js/admin/main.js"></script>{% endblock %}

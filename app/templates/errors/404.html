@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% set title = "Page not found" %}{% set noindex = true %}
+{% block content %}
+<div class="container error-page">
+  <p class="error-code">ERROR 404</p>
+  <h1 class="h1">We can’t find that page</h1>
+  <p class="lead">It may have moved, or the product may no longer be sold. Search the store or head back to the shop.</p>
+  <div class="hero-cta"><a class="btn" href="/shop">Browse all products</a><a class="btn btn-outline" href="/">Go to the homepage</a></div>
+</div>
+{% endblock %}

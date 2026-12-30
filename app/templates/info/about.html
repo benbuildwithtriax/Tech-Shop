@@ -1,0 +1,21 @@
+{% extends "info/_layout.html" %}
+{% block article %}
+<h1 class="h1">A short list of technology worth owning</h1>
+<p class="lead">Tech Shop sells laptops, phones, audio, wearables and the accessories that go with them. We keep the catalogue small on purpose, so every product on it is one we would recommend to a friend.</p>
+<div class="fact-grid">
+  <div class="fact"><b>12 months</b><span>Warranty on every product</span></div>
+  <div class="fact"><b>7 days</b><span>To return an unopened order</span></div>
+  <div class="fact"><b>36 states + FCT</b><span>Delivery across Nigeria</span></div>
+</div>
+<h2>How we choose</h2>
+<p>A product earns its place when it does its main job well, is built to last longer than its warranty, and is priced fairly for what it is. We publish the full specification of everything we list, show real stock levels, and never hide delivery fees until the last step.</p>
+<h2>How we sell</h2>
+<ul>
+  <li><strong>Prices are final.</strong> The total you see in the cart, including delivery, is the total you pay.</li>
+  <li><strong>Stock is real.</strong> If a product page says three are left, three are left. An order reserves its items the moment it is placed.</li>
+  <li><strong>Reviews are from buyers.</strong> Only customers who bought a product can review it.</li>
+  <li><strong>Your account is yours.</strong> You can see every order, follow its delivery, and manage your details at any time.</li>
+</ul>
+<h2>Talk to us</h2>
+<p>Questions about a product or an order? {% if settings.support_email %}Email <a class="link" href="mailto:{{ settings.support_email }}">{{ settings.support_email }}</a>{% endif %}{% if settings.support_email and settings.support_phone %} or call {% elif settings.support_phone %}Call {% endif %}{% if settings.support_phone %}<a class="link" href="tel:{{ settings.support_phone | replace(' ', '') }}">{{ settings.support_phone }}</a>{% endif %}{% if settings.support_email or settings.support_phone %}.{% endif %} Answers to common questions are on the <a class="link" href="/help">help page</a>.</p>
+{% endblock %}

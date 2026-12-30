@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import icon, price, stars, rating, product_card, section_head, breadcrumbs with context %}
+{% set title = item.name %}
+{% set meta_description = item.description %}
+{% set low = settings.low_stock_threshold|int %}
+
+{% block og_type %}product{% endblock %}
+{% block og_image %}{% set first = item.images[0].image_url %}{{ site_url ~ first if first.startswith("/") else first }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-head">{{ breadcrumbs(crumbs, item.name) }}</div>
+
+  <div class="pdp">
+    <div class="gallery" data-gallery>
+      <div class="gallery-thumbs" role="tablist" aria-label="Product images">
+        {% for img in item.images %}
+        <button class="gallery-thumb" type="button" role="tab" aria-selected="{{ 'true' if loop.first else 'false' }}" aria-controls="gallery-main" aria-label="Image {{ loop.index }} of {{ item.images|length }}" data-src="{{ img.image_url }}">
+          <img src="{{ img.image_url }}" alt="" width="120" height="120" {% if not loop.first %}loading="lazy"{% endif %}>
+        </button>
+        {% endfor %}
+      </div>
+      <div class="gallery-main" id="gallery-main" role="tabpanel" data-gallery-main>
+        <img src="{{ item.images[0].image_url }}" alt="{{ item.name }}" width="1200" height="1200" fetchpriority="high" data-gallery-image>
+        <div class="gallery-badges">
+          {% if item.discount_percent %}<span class="badge badge-sale">−{{ item.discount_percent }}%</span>{% endif %}
+          {% if item.is_new %}<span class="badge badge-new">New</span>{% endif %}
+        </div>
+        <span class="gallery-hint">{{ icon("zoom", "icon-sm") }}Click to zoom</span>
+      </div>
+    </div>
+
+    <div class="buy" data-buy>
+      <div class="buy-head">
+        {% if item.brand_name %}<a class="buy-brand" href="/brand/{{ item.brand_slug }}">{{ item.brand_name }}</a>{% endif %}
+        <h1 class="h1">{{ item.name }}</h1>
+        <a href="#reviews" class="row">{{ rating(item) }}</a>
+      </div>
+
+      <div class="buy-price" data-price>
+        {{ price(item.price, "price-sale" if item.compare_at_price else "") }}
+        {% if item.compare_at_price %}
+        <span class="sr-only">was</span>{{ price(item.compare_at_price, "price-was") }}
+        <span class="badge badge-sale">Save ₦{{ "{:,}".format(item.compare_at_price - item.price) }}</span>
+        {% endif %}
+      </div>
+
+      {% if item.description %}<p class="lead">{{ item.description }}</p>{% endif %}
+
+      <form class="stack" data-buy-form novalidate>
+        {% if item.variants %}
+        <fieldset class="option-group">
+          <legend>Option <span data-option-label>Choose one</span></legend>
+          <div class="options">
+            {% for v in item.variants %}
+            <label class="option">
+              <input type="radio" name="variant" value="{{ v.id }}" data-price="{{ v.price }}" data-stock="{{ v.stock }}" data-name="{{ v.name }}"{% if v.stock <= 0 %} disabled{% endif %}>
+              <span>{{ v.name }}<small>{% if v.stock <= 0 %}Sold out{% else %}₦{{ "{:,}".format(v.price) }}{% endif %}</small></span>
+            </label>
+            {% endfor %}
+          </div>
+          <p class="field"><span class="error" data-option-error hidden>{{ icon("alert", "icon-sm") }}Choose an option first.</span></p>
+        </fieldset>
+        {% endif %}
+
+        <p class="stock-line {% if item.stock <= 0 %}out{% elif item.stock <= low %}low{% else %}ok{% endif %}" data-stock-line aria-live="polite">
+          <span class="dot"></span>
+          <span data-stock-text>{% if item.stock <= 0 %}Sold out{% elif item.stock <= low %}Only {{ item.stock }} left{% else %}In stock{% endif %}</span>
+        </p>
+
+        <div class="buy-row">
+          <div class="qty" data-qty>
+            <button type="button" data-step="-1" aria-label="Decrease quantity">{{ icon("minus", "icon-sm") }}</button>
+            <label class="sr-only" for="qty">Quantity</label>
+            <input id="qty" type="number" name="quantity" value="1" min="1" max="{{ [item.stock, 1]|max }}" inputmode="numeric">
+            <button type="button" data-step="1" aria-label="Increase quantity">{{ icon("plus", "icon-sm") }}</button>
+          </div>
+          <button class="btn btn-accent btn-lg" type="submit" data-add-btn{% if item.stock <= 0 %} disabled{% endif %}>{% if item.stock <= 0 %}Sold out{% else %}Add to cart{% endif %}</button>
+        </div>
+        <div class="buy-secondary">
+          <button class="btn btn-ghost btn-sm" type="button" data-wish="{{ item.id }}" aria-pressed="false">{{ icon("heart", "icon-sm") }}<span data-wish-label>Save to wishlist</span></button>
+          <button class="btn btn-ghost btn-sm" type="button" data-compare="{{ item.id }}" aria-pressed="false">{{ icon("scale", "icon-sm") }}<span data-compare-label>Compare</span></button>
+        </div>
+      </form>
+
+      <div class="perks">
+        <div class="perk">{{ icon("truck") }}<div><strong>Delivery</strong><span>Standard {{ delivery.standard }} · Express {{ delivery.express }}. {% if item.price >= settings.free_shipping_threshold|int %}This item qualifies for free standard delivery.{% else %}Free standard delivery on orders over ₦{{ "{:,}".format(settings.free_shipping_threshold|int) }}.{% endif %}</span></div></div>
+        <div class="perk">{{ icon("refresh") }}<div><strong>7-day returns</strong><span>Unused and in its original packaging. <a class="link" href="/help#returns">Returns policy</a></span></div></div>
+        <div class="perk">{{ icon("shield") }}<div><strong>12-month warranty</strong><span>Covers manufacturing faults from the delivery date.</span></div></div>
+      </div>
+      {% if item.sku %}<p class="small muted mono">SKU {{ item.sku }}</p>{% endif %}
+    </div>
+  </div>
+
+  <div class="pdp-sections">
+    {% if item.details or item.specs %}
+    <section class="pdp-cols" aria-label="Product details">
+      {% if item.details %}
+      <div>
+        <h2 class="h2">Overview</h2>
+        <div class="prose mt">{% for para in item.details.split("\n") if para.strip() %}<p>{{ para }}</p>{% endfor %}</div>
+      </div>
+      {% endif %}
+      {% if item.specs %}
+      <div>
+        <h2 class="h2">Specifications</h2>
+        <dl class="specs mt">{% for row in item.specs %}<div><dt>{{ row.label }}</dt><dd>{{ row.value }}</dd></div>{% endfor %}</dl>
+      </div>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    {% if bought_together %}
+    <section aria-labelledby="bundle-title" data-bundle>
+      {{ section_head("Frequently bought together", "Pairs well") }}
+      <div class="bundle">
+        <div class="bundle-items">
+          <div class="bundle-item">
+            <img src="{{ item.image_url }}" alt="" width="200" height="200" loading="lazy">
+            <strong>This item: {{ item.name }}</strong>
+            <span data-bundle-self-price>{{ price(item.price) }}</span>
+          </div>
+          {% for other in bought_together %}
+          <span class="bundle-plus" aria-hidden="true">{{ icon("plus") }}</span>
+          <div class="bundle-item">
+            <img src="{{ other.image_url }}" alt="" width="200" height="200" loading="lazy">
+            <label class="check"><input type="checkbox" checked data-bundle-item="{{ other.id }}" data-price="{{ other.price }}"><span class="sr-only">Include {{ other.name }}</span></label>
+            <a href="{{ other.url }}">{{ other.name }}</a>
+            {{ price(other.price) }}
+          </div>
+          {% endfor %}
+        </div>
+        <div class="bundle-sum">
+          <p class="muted small">Total for <span data-bundle-count>{{ bought_together|length + 1 }}</span> items</p>
+          <p class="price h2" data-bundle-total></p>
+          <button class="btn" type="button" data-bundle-add>Add selected to cart</button>
+          <p class="small muted">Suggested from what other customers ordered with this product.</p>
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    <section id="reviews" aria-labelledby="reviews-title" data-reviews data-item-id="{{ item.id }}">
+      <header class="section-head"><div><p class="eyebrow">Reviews</p><h2 class="h2" id="reviews-title">What customers say</h2></div></header>
+      <div class="reviews">
+        <div class="review-summary">
+          {% if item.review_count %}
+          <div class="review-score"><b>{{ item.rating_avg }}</b><div>{{ stars(item.rating_avg) }}<p class="small muted">{{ item.review_count }} review{{ "" if item.review_count == 1 else "s" }}</p></div></div>
+          {% else %}
+          <p class="muted">No reviews yet. Be the first to share what you think.</p>
+          {% endif %}
+          <div data-review-cta><button class="btn btn-outline" type="button" data-review-write>Write a review</button></div>
+        </div>
+        <div>
+          <div class="toolbar" data-review-toolbar {% if not item.review_count %}hidden{% endif %}>
+            <p class="small muted" data-review-count></p>
+            <div><label class="sr-only" for="review-sort">Sort reviews</label>
+              <select class="select select-sm" id="review-sort" data-review-sort>
+                <option value="recent">Most recent</option>
+                <option value="rating_desc">Highest rated</option><option value="rating_asc">Lowest rated</option>
+              </select></div>
+          </div>
+          <div class="review-list" data-review-list aria-live="polite">
+            {% if item.review_count %}<div class="skeleton sk-block"></div>{% endif %}
+          </div>
+          <div class="pagination section-tight" data-review-pages hidden></div>
+        </div>
+      </div>
+    </section>
+
+    {% if related %}
+    <section aria-label="Related products">
+      {{ section_head("You might also like", "Related", "/category/" ~ item.category_slug if item.category_slug else None, "More in " ~ item.category_name) }}
+      <div class="grid">{% for other in related %}{{ product_card(other) }}{% endfor %}</div>
+    </section>
+    {% endif %}
+
+    <section data-recent hidden>
+      {{ section_head("Recently viewed", "Your history") }}
+      <div class="scroller" data-recent-list tabindex="0" role="region" aria-label="Recently viewed products"></div>
+    </section>
+  </div>
+</div>
+
+<div class="buybar" data-buybar aria-hidden="true">
+  <div class="buybar-info"><strong>{{ item.name }}</strong><span data-buybar-price>{{ price(item.price) }}</span></div>
+  <button class="btn btn-accent" type="button" data-buybar-add tabindex="-1"{% if item.stock <= 0 %} disabled{% endif %}>{% if item.stock <= 0 %}Sold out{% else %}Add to cart{% endif %}</button>
+</div>
+
+<script type="application/json" id="page-data">{{ {"id": item.id, "name": item.name, "url": item.url, "image_url": item.image_url, "price": item.price, "compare_at_price": item.compare_at_price, "stock": item.stock, "has_variants": item.variants|length > 0, "brand_name": item.brand_name, "category_slug": item.category_slug, "low_stock": low}|jsonld }}</script>
+{% endblock %}
+
+{% block scripts %}<script type="module" src="/static/js/pages/product.js"></script>{% endblock %}

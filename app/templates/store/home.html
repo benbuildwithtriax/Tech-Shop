@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import icon, price, product_card, section_head with context %}
+{% set hero = featured[0] if featured else None %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">New season · {{ nav.categories|sum(attribute="count") }} products in stock</p>
+      <h1 class="display">Technology, <em>considered.</em></h1>
+      <p class="lead">A tight edit of laptops, phones, audio and the kit around them. Honest specs, clear prices and delivery to every state in Nigeria.</p>
+      <div class="hero-cta">
+        <a class="btn btn-lg" href="/shop">Shop all products{{ icon("arrow-right") }}</a>
+        <a class="btn btn-lg btn-outline" href="/deals">See current deals</a>
+      </div>
+      <p class="hero-stats">
+        <span><b>{{ nav.brands|length }}</b> brands</span>
+        <span><b>{{ nav.categories|length }}</b> categories</span>
+        <span>Free standard delivery over <b>₦{{ "{:,}".format(settings.free_shipping_threshold|int) }}</b></span>
+      </p>
+    </div>
+    {% if hero %}
+    <a class="hero-stage" href="{{ hero.url }}">
+      <img src="{{ hero.image_url }}" alt="{{ hero.name }}" width="1200" height="1200" fetchpriority="high">
+      <span class="hero-tag">
+        <span><span class="eyebrow">Featured · {{ hero.brand_name or hero.category_name }}</span><strong>{{ hero.name }}</strong>
+          <span class="small">{% if hero.has_variants %}From {% endif %}{{ price(hero.price) }}</span></span>
+        <span class="go">{{ icon("arrow-right") }}</span>
+      </span>
+    </a>
+    {% endif %}
+  </div>
+</section>
+
+<section class="container" aria-label="Why shop with us">
+  <div class="assurances">
+    <div class="assurance">{{ icon("truck") }}<div><strong>Nationwide delivery</strong><span>Standard or express, to all 36 states and the FCT</span></div></div>
+    <div class="assurance">{{ icon("shield") }}<div><strong>12-month warranty</strong><span>On every product we sell</span></div></div>
+    <div class="assurance">{{ icon("refresh") }}<div><strong>7-day returns</strong><span>Changed your mind? Send it back unused</span></div></div>
+    <div class="assurance">{{ icon("lock") }}<div><strong>{% if payment_provider == "demo" %}Simulated checkout{% else %}Secure checkout{% endif %}</strong><span>{% if payment_provider == "demo" %}Demo store: no real payments are taken{% else %}Card, transfer and USSD via Paystack{% endif %}</span></div></div>
+  </div>
+</section>
+
+{% if nav.categories %}
+<section class="section container">
+  {{ section_head("Shop by category", "Browse", "/shop", "All products") }}
+  <div class="cat-grid">
+    {% for c in nav.categories[:9] %}
+    <a class="cat-tile reveal" href="/category/{{ c.slug }}">
+      <img src="{{ c.image_url }}" alt="" width="600" height="600" loading="lazy">
+      <strong>{{ c.name }}</strong>
+      <span>{{ c.count }} product{{ "" if c.count == 1 else "s" }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if featured %}
+<section class="section-tight container">
+  {{ section_head("Editor’s picks", "Featured", "/shop?sort=featured") }}
+  <div class="grid">{% for item in featured[:8] %}{{ product_card(item) }}{% endfor %}</div>
+</section>
+{% endif %}
+
+{% if deals %}
+<section class="section container">
+  <div class="band">
+    {{ section_head("Price drops worth a look", "Deals", "/deals", "All deals") }}
+    <div class="grid">{% for item in deals %}{{ product_card(item) }}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+{% if new_arrivals %}
+<section class="section-tight container">
+  {{ section_head("New arrivals", "Just in", "/shop?sort=newest") }}
+  <div class="scroller" tabindex="0" role="region" aria-label="New arrivals">{% for item in new_arrivals %}{{ product_card(item) }}{% endfor %}</div>
+</section>
+{% endif %}
+
+{% set by_slug = {} %}{% for c in nav.categories %}{% set _ = by_slug.update({c.slug: c}) %}{% endfor %}
+{% if by_slug.get("laptops") and by_slug.get("audio") %}
+<section class="section container">
+  <div class="duo">
+    <a class="promo reveal" href="/category/laptops">
+      <div><p class="eyebrow">Collection</p><h3>Work from anywhere</h3><p>Light notebooks with all-day batteries, from 13 to 16 inches.</p></div>
+      <span class="btn">Shop laptops{{ icon("arrow-right", "icon-sm") }}</span>
+      <img src="{{ by_slug.laptops.image_url }}" alt="" width="600" height="600" loading="lazy">
+    </a>
+    <a class="promo promo-accent reveal" href="/category/audio">
+      <div><p class="eyebrow">Collection</p><h3>Sound, sorted</h3><p>Headphones, earbuds and speakers for the commute, the desk and the weekend.</p></div>
+      <span class="btn">Shop audio{{ icon("arrow-right", "icon-sm") }}</span>
+      <img src="{{ by_slug.audio.image_url }}" alt="" width="600" height="600" loading="lazy">
+    </a>
+  </div>
+</section>
+{% endif %}
+
+{% if bestsellers %}
+<section class="section-tight container">
+  {{ section_head("Trending now", "Bestsellers", "/shop?sort=bestselling") }}
+  <div class="grid">{% for item in bestsellers[:8] %}{{ product_card(item) }}{% endfor %}</div>
+</section>
+{% endif %}
+
+{% if nav.brands %}
+<section class="section container">
+  {{ section_head("Shop by brand", "Brands") }}
+  <div class="brand-row">
+    {% for b in nav.brands[:10] %}
+    <a class="brand-cell" href="/brand/{{ b.slug }}"><strong>{{ b.name }}</strong><span>{{ b.count }} product{{ "" if b.count == 1 else "s" }}</span></a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="section-tight container" data-recent hidden>
+  {{ section_head("Recently viewed", "Pick up where you left off") }}
+  <div class="scroller" data-recent-list tabindex="0" role="region" aria-label="Recently viewed products"></div>
+</section>
+
+<section class="section-tight container" data-recommended hidden>
+  {{ section_head("Recommended for you", "Based on what you’ve viewed") }}
+  <div class="grid" data-recommended-list></div>
+</section>
+
+<section class="section container">
+  <div class="newsletter">
+    <div class="stack">
+      <p class="eyebrow">Newsletter</p>
+      <h2 class="h2">New arrivals and price drops, once a week.</h2>
+      <p class="muted">No spam. Unsubscribe whenever you like.</p>
+    </div>
+    <form class="stack" data-newsletter novalidate>
+      <div class="newsletter-form">
+        <label class="sr-only" for="newsletter-email">Email address</label>
+        <input class="input" id="newsletter-email" type="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+        <button class="btn" type="submit">Subscribe</button>
+      </div>
+      <p class="small muted" data-newsletter-status aria-live="polite">We only use your email to send this newsletter. See our <a class="link" href="/privacy">privacy notice</a>.</p>
+    </form>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}<script type="module" src="/static/js/pages/home.js"></script>{% endblock %}

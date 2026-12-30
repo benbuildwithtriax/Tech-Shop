@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import icon, section_head with context %}
+{% set title = "Your cart" %}{% set private_page = true %}
+{% block content %}
+<div class="container">
+  <div class="page-head"><h1 class="h1">Your cart</h1></div>
+  <div data-cart-page aria-live="polite"><div class="skeleton sk-block"></div></div>
+  <section class="section-tight" data-recent hidden>
+    {{ section_head("Recently viewed", "Still thinking about these?") }}
+    <div class="scroller" data-recent-list tabindex="0" role="region" aria-label="Recently viewed products"></div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/pages/cart.js"></script>{% endblock %}

@@ -1,0 +1,15 @@
+.venv
+.env
+.env.*
+!.env.example
+tests
+e2e
+docs
+tools
+*.db
+*.db.*
+*.dump
+cookies*.txt
+codebase_dump.md
+__pycache__
+.pytest_cache

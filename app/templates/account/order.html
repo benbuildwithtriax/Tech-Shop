@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import icon with context %}
+{% set title = "Order details" %}{% set private_page = true %}
+{% block content %}
+<div class="container">
+  <div class="page-head">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/account/orders">Orders</a>{{ icon("chevron-right") }}<span aria-current="page">Order details</span></nav>
+    <h1 class="h1">Order details</h1>
+  </div>
+  <div class="account-layout">
+    {% include "partials/account_nav.html" %}
+    <div data-view data-order-id="{{ order_id }}" aria-live="polite"><div class="skeleton sk-block"></div></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/pages/order.js"></script>{% endblock %}

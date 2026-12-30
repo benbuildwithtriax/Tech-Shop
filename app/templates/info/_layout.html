@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import breadcrumbs with context %}
+{% block content %}
+<div class="container">
+  {{ breadcrumbs([(title, none)]) }}
+  <div class="info">
+    <nav class="side-nav" aria-label="Information">
+      {% for slug, label in [("about", "About"), ("help", "Help and delivery"), ("privacy", "Privacy"), ("terms", "Terms of sale")] %}
+      <a href="/{{ slug }}" {% if request.path == "/" ~ slug %}aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <article class="prose">
+      {% block article %}{% endblock %}
+    </article>
+  </div>
+</div>
+{% endblock %}

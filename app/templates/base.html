@@ -1,0 +1,153 @@
+{% from "partials/macros.html" import icon with context %}
+<!doctype html>
+<html lang="en" class="no-js" data-v="{{ asset_v }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}{% if title %}{{ title }} · {{ site_name }}{% else %}{{ site_name }} — {{ site_tagline }}{% endif %}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ (meta_description or site_description)|striptags|truncate(158, true, '…') }}{% endblock %}">
+  {% if noindex or private_page %}<meta name="robots" content="noindex, nofollow">{% else %}<link rel="canonical" href="{{ canonical_url }}">{% endif %}
+  <meta name="theme-color" content="#F6F6F3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0B0C0F" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:site_name" content="{{ site_name }}">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:title" content="{{ self.title() }}">
+  <meta property="og:description" content="{{ self.description() }}">
+  <meta property="og:url" content="{{ canonical_url }}">
+  <meta property="og:image" content="{% block og_image %}{{ site_url }}/static/img/og-image.png{% endblock %}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/css/base.css?v={{ asset_v }}">
+  {% block styles %}<link rel="stylesheet" href="/static/css/store.css?v={{ asset_v }}">{% endblock %}
+  <script src="/static/js/theme.js?v={{ asset_v }}"></script>
+  {% for block in structured or [] %}<script type="application/ld+json">{{ block|jsonld }}</script>
+  {% endfor %}
+</head>
+<body class="{% block body_class %}{% endblock %}" data-demo="{{ 'true' if demo_mode else 'false' }}" data-provider="{{ payment_provider }}">
+<a class="skip-link" href="#main">Skip to content</a>
+{% block chrome %}
+{% if demo_mode %}
+<div class="demo-bar" role="note"><span class="hide-sm">This is a demonstration store. Products and orders are sample data and payments are simulated — no money is taken.</span><span class="show-sm">Demo store: sample data, simulated payments.</span> <a href="/help#demo">How the demo works</a></div>
+{% endif %}
+{% if settings.announcement %}<div class="announce"><div class="container">{{ settings.announcement }}</div></div>{% endif %}
+
+<header class="site-header" data-header>
+  <div class="container header-row">
+    <button class="icon-btn header-menu" type="button" data-open="nav-drawer" aria-label="Open menu" aria-controls="nav-drawer" aria-expanded="false">{{ icon("menu") }}</button>
+    <a class="logo" href="/" aria-label="{{ site_name }} home">
+      <img src="/static/img/logo-mark.svg" alt="" width="28" height="28">
+      <span>Tech&nbsp;Shop</span>
+    </a>
+
+    <form class="search" action="/shop" method="get" role="search" data-search>
+      <label class="sr-only" for="site-search">Search products</label>
+      {{ icon("search") }}
+      <input id="site-search" class="search-input" type="search" name="q" placeholder="Search laptops, phones, audio…" autocomplete="off" maxlength="80"
+             role="combobox" aria-expanded="false" aria-controls="search-panel" aria-autocomplete="list" value="{{ filters.q if filters is defined else '' }}">
+      <kbd class="search-kbd" aria-hidden="true">/</kbd>
+      <div class="search-panel" id="search-panel" role="listbox" aria-label="Search suggestions" hidden></div>
+    </form>
+
+    <nav class="header-actions" aria-label="Account and cart">
+      <button class="icon-btn header-search-btn" type="button" data-focus-search aria-label="Search">{{ icon("search") }}</button>
+      <button class="icon-btn hide-sm" type="button" data-theme-toggle aria-label="Switch colour theme">{{ icon("moon") }}</button>
+      <a class="icon-btn hide-sm" href="/wishlist" aria-label="Wishlist">{{ icon("heart") }}<span class="count" data-wish-count hidden>0</span></a>
+      <div class="account" data-account>
+        <a class="icon-btn" href="/login" data-account-btn aria-label="Sign in">{{ icon("user") }}</a>
+      </div>
+      <button class="icon-btn" type="button" data-open="cart-drawer" aria-label="Cart" aria-controls="cart-drawer" aria-expanded="false">{{ icon("bag") }}<span class="count" data-cart-count hidden>0</span></button>
+    </nav>
+  </div>
+
+  <nav class="rail" aria-label="Categories">
+    <div class="container rail-row">
+      <a href="/shop"{% if request.path == "/shop" %} aria-current="page"{% endif %}>Shop all</a>
+      {% for c in nav.categories %}
+      <a href="/category/{{ c.slug }}"{% if request.path == "/category/" ~ c.slug %} aria-current="page"{% endif %}>{{ c.name }}</a>
+      {% endfor %}
+      <a class="rail-deals" href="/deals"{% if request.path == "/deals" %} aria-current="page"{% endif %}>Deals</a>
+    </div>
+  </nav>
+</header>
+{% endblock %}
+
+<main id="main" tabindex="-1">
+{% block content %}{% endblock %}
+</main>
+
+{% block footer %}
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a class="logo" href="/" aria-label="{{ site_name }} home"><img src="/static/img/logo-mark.svg" alt="" width="28" height="28"><span>Tech&nbsp;Shop</span></a>
+      <p class="muted">{{ site_tagline }} Laptops, phones, audio and the kit around them, delivered across Nigeria.</p>
+      <p class="small muted">{% if settings.support_email %}<a class="link" href="mailto:{{ settings.support_email }}">{{ settings.support_email }}</a>{% endif %}{% if settings.support_phone %}<br>{{ settings.support_phone }}{% endif %}</p>
+    </div>
+    <nav aria-label="Shop">
+      <h2 class="eyebrow">Shop</h2>
+      <ul>
+        <li><a href="/shop">All products</a></li>
+        <li><a href="/deals">Deals</a></li>
+        {% for c in nav.categories[:6] %}<li><a href="/category/{{ c.slug }}">{{ c.name }}</a></li>{% endfor %}
+      </ul>
+    </nav>
+    <nav aria-label="Brands">
+      <h2 class="eyebrow">Brands</h2>
+      <ul>{% for b in nav.brands[:8] %}<li><a href="/brand/{{ b.slug }}">{{ b.name }}</a></li>{% endfor %}</ul>
+    </nav>
+    <nav aria-label="Help">
+      <h2 class="eyebrow">Help</h2>
+      <ul>
+        <li><a href="/help">Delivery and returns</a></li>
+        <li><a href="/account/orders">Track an order</a></li>
+        <li><a href="/about">About Tech Shop</a></li>
+        <li><a href="/privacy">Privacy</a></li>
+        <li><a href="/terms">Terms of sale</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="container footer-base">
+    <p class="small muted">© {{ current_year }} {{ site_name }}. Prices in Nigerian naira (₦), inclusive of VAT.</p>
+    <p class="small muted">{% if payment_provider == "demo" %}Payments on this site are simulated.{% else %}Payments are processed securely by Paystack.{% endif %}</p>
+  </div>
+</footer>
+{% endblock %}
+
+{% block overlays %}
+<div class="scrim" data-scrim hidden></div>
+
+<aside class="drawer is-left" id="nav-drawer" role="dialog" aria-modal="true" aria-label="Menu" tabindex="-1">
+  <div class="drawer-head"><h2>Menu</h2><button class="icon-btn" type="button" data-close aria-label="Close menu">{{ icon("close") }}</button></div>
+  <div class="drawer-body nav-drawer-body">
+    <ul class="nav-list">
+      <li><a href="/shop">Shop all{{ icon("chevron-right", "icon-sm") }}</a></li>
+      {% for c in nav.categories %}<li><a href="/category/{{ c.slug }}">{{ c.name }}<span class="muted mono small">{{ c.count }}</span></a></li>{% endfor %}
+      <li><a href="/deals" class="nav-deals">Deals{{ icon("chevron-right", "icon-sm") }}</a></li>
+    </ul>
+    <hr class="rule">
+    <ul class="nav-list nav-list-sub">
+      <li><a href="/wishlist">{{ icon("heart") }}Wishlist</a></li>
+      <li><a href="/compare">{{ icon("scale") }}Compare</a></li>
+      <li><a href="/account/orders">{{ icon("receipt") }}Orders</a></li>
+      <li><a href="/help">{{ icon("headset") }}Help and delivery</a></li>
+      <li><button type="button" data-theme-toggle>{{ icon("moon") }}<span data-theme-label>Dark theme</span></button></li>
+    </ul>
+  </div>
+</aside>
+
+<aside class="drawer" id="cart-drawer" role="dialog" aria-modal="true" aria-label="Cart" tabindex="-1">
+  <div class="drawer-head"><h2>Your cart <span class="muted mono small" data-cart-count-label></span></h2><button class="icon-btn" type="button" data-close aria-label="Close cart">{{ icon("close") }}</button></div>
+  <div class="drawer-body" data-cart-lines aria-live="polite"></div>
+  <div class="drawer-foot" data-cart-foot hidden></div>
+</aside>
+
+<div class="compare-tray" data-compare-tray hidden></div>
+<div class="toasts" data-toasts role="status" aria-live="polite"></div>
+{% endblock %}
+
+{% block app_script %}<script type="module" src="/static/js/app.js"></script>{% endblock %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

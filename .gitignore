@@ -1,0 +1,49 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets: never commit these. .env holds the signing keys, database
+# password and payment key. Commit .env.example (placeholders only).
+.env
+.env.*
+!.env.example
+
+# Cookie jars from manual API testing hold live sessions.
+cookies*.txt
+
+# Local databases and backups hold customer data.
+*.db
+*.db.*
+*.dump
+*.sql.gz
+instance/
+
+# Uploaded pictures are runtime data, not source.
+public/static/uploads/*
+!public/static/uploads/.gitkeep
+
+# Test and tooling output
+test-results/
+playwright-report/
+.lighthouseci/
+*.log
+node_modules/
+dist/
+build/
+codebase_dump.md
+
+# Downloaded dev tools (scripts/dev_tunnel.py fetches cloudflared here)
+tools/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+._*
+Thumbs.db
+
+# Vercel
+.vercel/

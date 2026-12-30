@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import icon, product_card, breadcrumbs with context %}
+{% set f = filters %}{% set facets = result.facets %}
+
+{% block content %}
+<div class="container">
+  <div class="page-head">
+    {{ breadcrumbs(crumbs, heading if not f.q else "Search") }}
+    <h1 class="h1">{{ heading }}</h1>
+    {% if intro %}<p class="lead">{{ intro }}</p>{% endif %}
+  </div>
+
+  <div class="listing">
+    <aside class="filters" id="filters" aria-label="Filters" data-filters>
+      <div class="drawer-head"><h2>Filters</h2><button class="icon-btn" type="button" data-filters-close aria-label="Close filters">{{ icon("close") }}</button></div>
+      <form class="filters-scroll" method="get" action="{{ request.path }}" data-filter-form>
+        {% if f.q %}<input type="hidden" name="q" value="{{ f.q }}">{% endif %}
+        {% if f.sort != "featured" %}<input type="hidden" name="sort" value="{{ f.sort }}">{% endif %}
+
+        {% if "category" not in fixed and facets.categories %}
+        <details class="filter-group" open>
+          <summary>Category{{ icon("chevron-down", "icon-sm") }}</summary>
+          <div class="filter-body filter-links">
+            <a href="{{ url_with(category=None) }}"{% if not f.category %} aria-current="true"{% endif %}>All categories</a>
+            {% for c in facets.categories %}
+            <a href="{{ url_with(category=c.slug) }}"{% if c.selected %} aria-current="true"{% endif %}>{{ c.name }}<span class="count">{{ c.count }}</span></a>
+            {% endfor %}
+          </div>
+          {% if f.category %}<input type="hidden" name="category" value="{{ f.category }}">{% endif %}
+        </details>
+        {% endif %}
+
+        {% if "brands" not in fixed and facets.brands %}
+        <details class="filter-group" open>
+          <summary>Brand{{ icon("chevron-down", "icon-sm") }}</summary>
+          <div class="filter-body">
+            {% for b in facets.brands %}
+            <label class="check"><input type="checkbox" name="brand" value="{{ b.slug }}"{% if b.selected %} checked{% endif %}>{{ b.name }}<span class="count">{{ b.count }}</span></label>
+            {% endfor %}
+          </div>
+        </details>
+        {% endif %}
+
+        <details class="filter-group" open>
+          <summary>Price (₦){{ icon("chevron-down", "icon-sm") }}</summary>
+          <div class="filter-body">
+            <div class="price-range">
+              <label class="sr-only" for="min_price">Minimum price</label>
+              <input class="input input-sm mono" id="min_price" name="min_price" type="number" inputmode="numeric" min="0" step="1000" placeholder="{{ facets.price_min }}" value="{{ f.min_price if f.min_price is not none else '' }}">
+              <span class="muted">to</span>
+              <label class="sr-only" for="max_price">Maximum price</label>
+              <input class="input input-sm mono" id="max_price" name="max_price" type="number" inputmode="numeric" min="0" step="1000" placeholder="{{ facets.price_max }}" value="{{ f.max_price if f.max_price is not none else '' }}">
+            </div>
+            <button class="btn btn-outline btn-sm" type="submit">Apply price</button>
+          </div>
+        </details>
+
+        <details class="filter-group" open>
+          <summary>Availability and offers{{ icon("chevron-down", "icon-sm") }}</summary>
+          <div class="filter-body">
+            <label class="check"><input type="checkbox" name="in_stock" value="1"{% if f.in_stock %} checked{% endif %}>In stock only</label>
+            {% if "on_sale" not in fixed %}<label class="check"><input type="checkbox" name="on_sale" value="1"{% if f.on_sale %} checked{% endif %}>On sale</label>{% endif %}
+          </div>
+        </details>
+
+        <details class="filter-group" open>
+          <summary>Customer rating{{ icon("chevron-down", "icon-sm") }}</summary>
+          <div class="filter-body">
+            <label class="check"><input type="radio" name="rating" value=""{% if not f.rating %} checked{% endif %}>Any rating</label>
+            <label class="check"><input type="radio" name="rating" value="4"{% if f.rating == 4 %} checked{% endif %}>4 stars and up</label>
+            <label class="check"><input type="radio" name="rating" value="3"{% if f.rating == 3 %} checked{% endif %}>3 stars and up</label>
+          </div>
+        </details>
+        <noscript><button class="btn btn-block" type="submit">Apply filters</button></noscript>
+      </form>
+      <div class="filters-foot">
+        <a class="btn btn-outline" href="{{ request.path }}{% if f.q %}?q={{ f.q|urlencode }}{% endif %}">Clear all</a>
+        <button class="btn" type="button" data-filters-close>Show {{ result.total }} result{{ "" if result.total == 1 else "s" }}</button>
+      </div>
+    </aside>
+
+    <section class="listing-results" aria-label="Products">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <button class="btn btn-outline btn-sm filter-toggle" type="button" data-filters-open aria-controls="filters">{{ icon("filter", "icon-sm") }}Filters{% if active_count %} ({{ active_count }}){% endif %}</button>
+          <p class="small muted" aria-live="polite"><span class="mono">{{ result.total }}</span> product{{ "" if result.total == 1 else "s" }}{% if result.pages > 1 %} · page {{ result.page }} of {{ result.pages }}{% endif %}</p>
+        </div>
+        <form method="get" action="{{ request.path }}" data-sort-form>
+          {% for key, values in request.args.lists() %}{% if key not in ("sort", "page") %}{% for v in values %}<input type="hidden" name="{{ key }}" value="{{ v }}">{% endfor %}{% endif %}{% endfor %}
+          <label class="sr-only" for="sort">Sort by</label>
+          <select class="select select-sm" id="sort" name="sort">
+            {% for key, label in sorts.items() %}<option value="{{ key }}"{% if key == result.sort %} selected{% endif %}>Sort: {{ label }}</option>{% endfor %}
+          </select>
+          <noscript><button class="btn btn-sm btn-outline" type="submit">Sort</button></noscript>
+        </form>
+      </div>
+
+      {% if active_count %}
+      <div class="active-filters">
+        {% if f.category and "category" not in fixed %}{% for c in facets.categories if c.selected %}<a class="chip" href="{{ url_with(category=None) }}" aria-label="Remove filter: {{ c.name }}">{{ c.name }}{{ icon("close") }}</a>{% endfor %}{% endif %}
+        {% if "brands" not in fixed %}{% for b in facets.brands if b.selected %}
+        {% set others = f.brands|reject("equalto", b.slug)|list %}
+        <a class="chip" href="{{ url_with(brand=others) }}" aria-label="Remove filter: {{ b.name }}">{{ b.name }}{{ icon("close") }}</a>{% endfor %}{% endif %}
+        {% if f.min_price is not none or f.max_price is not none %}<a class="chip" href="{{ url_with(min_price=None, max_price=None) }}" aria-label="Remove price filter">₦{{ "{:,}".format(f.min_price or 0) }} – {% if f.max_price is not none %}₦{{ "{:,}".format(f.max_price) }}{% else %}any{% endif %}{{ icon("close") }}</a>{% endif %}
+        {% if f.in_stock %}<a class="chip" href="{{ url_with(in_stock=None) }}" aria-label="Remove filter: in stock">In stock{{ icon("close") }}</a>{% endif %}
+        {% if f.on_sale and "on_sale" not in fixed %}<a class="chip" href="{{ url_with(on_sale=None) }}" aria-label="Remove filter: on sale">On sale{{ icon("close") }}</a>{% endif %}
+        {% if f.rating %}<a class="chip" href="{{ url_with(rating=None) }}" aria-label="Remove rating filter">{{ f.rating }}★ and up{{ icon("close") }}</a>{% endif %}
+        <a class="link small" href="{{ request.path }}{% if f.q %}?q={{ f.q|urlencode }}{% endif %}">Clear all</a>
+      </div>
+      {% endif %}
+
+      {% if result["items"] %}
+      <h2 class="sr-only">Products</h2>
+      <div class="grid grid-3">{% for item in result["items"] %}{{ product_card(item, eager=loop.index <= 3) }}{% endfor %}</div>
+
+      {% if result.pages > 1 %}
+      <nav class="pagination listing-pagination" aria-label="Pagination">
+        {% if result.page > 1 %}<a href="{{ url_with(page=result.page - 1 if result.page > 2 else None) }}" rel="prev" aria-label="Previous page">{{ icon("chevron-left", "icon-sm") }}</a>
+        {% else %}<span aria-disabled="true">{{ icon("chevron-left", "icon-sm") }}</span>{% endif %}
+        {% set ns = namespace(last=0) %}
+        {% for n in range(1, result.pages + 1) %}
+          {% if n == 1 or n == result.pages or (n - result.page)|abs <= 1 %}
+            {% if ns.last and n - ns.last > 1 %}<span class="gap" aria-hidden="true">…</span>{% endif %}
+            <a href="{{ url_with(page=n if n > 1 else None) }}"{% if n == result.page %} aria-current="page"{% endif %} aria-label="Page {{ n }}">{{ n }}</a>
+            {% set ns.last = n %}
+          {% endif %}
+        {% endfor %}
+        {% if result.page < result.pages %}<a href="{{ url_with(page=result.page + 1) }}" rel="next" aria-label="Next page">{{ icon("chevron-right", "icon-sm") }}</a>
+        {% else %}<span aria-disabled="true">{{ icon("chevron-right", "icon-sm") }}</span>{% endif %}
+      </nav>
+      {% endif %}
+
+      {% else %}
+      <div class="empty">
+        <span class="empty-mark">{{ icon("search", "icon-lg") }}</span>
+        {% if f.q %}
+        <h2>No results for “{{ f.q }}”</h2>
+        <p>Check the spelling, try a more general word, or browse a category instead.</p>
+        {% else %}
+        <h2>Nothing matches these filters</h2>
+        <p>Try removing a filter or widening the price range.</p>
+        {% endif %}
+        <a class="btn" href="{% if active_count %}{{ request.path }}{% if f.q %}?q={{ f.q|urlencode }}{% endif %}{% else %}/shop{% endif %}">{% if active_count %}Clear filters{% else %}Browse all products{% endif %}</a>
+      </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}<script type="module" src="/static/js/pages/listing.js"></script>{% endblock %}

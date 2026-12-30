@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% set title = "Wishlist" %}{% set private_page = true %}
+{% block content %}
+<div class="container">
+  <div class="page-head"><h1 class="h1">Wishlist</h1></div>
+  <div class="account-layout">
+    {% include "partials/account_nav.html" %}
+    <div data-view aria-live="polite"><div class="skeleton sk-block"></div></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/pages/wishlist.js"></script>{% endblock %}

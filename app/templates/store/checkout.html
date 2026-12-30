@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import icon with context %}
+{% set title = "Checkout" %}{% set private_page = true %}
+{% block content %}
+<div class="container">
+  <div class="page-head">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/cart">Cart</a>{{ icon("chevron-right") }}<span aria-current="page">Checkout</span></nav>
+    <h1 class="h1">Checkout</h1>
+  </div>
+  {% if payment_provider == "demo" %}
+  <div class="sim-banner mt" role="note">{{ icon("info") }}<div><strong>Simulated payment.</strong> This store is in demonstration mode. You will choose a pretend outcome on the next screen; no card is needed and no money moves.</div></div>
+  {% endif %}
+  <div class="mt" data-checkout><div class="skeleton sk-block"></div></div>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/pages/checkout.js"></script>{% endblock %}

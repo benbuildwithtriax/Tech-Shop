@@ -1,0 +1,61 @@
+{% extends "info/_layout.html" %}
+{% from "partials/macros.html" import price with context %}
+{% block article %}
+<h1 class="h1">Help and delivery</h1>
+<p class="lead">Delivery, returns, payment and your account, in plain terms.</p>
+
+{% if demo_mode %}
+<section id="demo" class="notice notice-info">
+  <div>
+    <h2 class="h3">How this demo works</h2>
+    <p>This site is a public demonstration of the Tech Shop platform. The catalogue, customers, orders and reviews are sample data, and nothing you order will be delivered.</p>
+    <ul>
+      {% if payment_provider == "demo" %}<li><strong>Payments are simulated.</strong> Checkout ends on a clearly labelled test page where you choose whether the payment succeeds or fails. No card details are asked for and no money moves.</li>{% endif %}
+      <li><strong>You can create an account</strong> to try the cart, checkout, order tracking, wishlist and reviews. Use a made-up name and address; the data may be reset at any time.</li>
+      <li><strong>The admin area can be viewed read-only</strong> from the <a class="link" href="/login">sign-in page</a>. The viewer can open every screen, but saving is switched off and customer details are masked.</li>
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+<h2 id="delivery">Delivery</h2>
+<p>We deliver to every state in Nigeria. You choose a delivery method at checkout:</p>
+<div class="table-scroll"><table class="table">
+  <thead><tr><th scope="col">Method</th><th scope="col">Arrives in</th><th scope="col" class="right">Fee</th></tr></thead>
+  <tbody>
+    <tr><td>Standard</td><td>1 to 2 working days in Lagos, 3 to 5 elsewhere</td><td class="right">{{ price(settings.shipping_standard_fee) }}{% if settings.free_shipping_threshold %}<br><span class="small muted">Free on orders over {{ price(settings.free_shipping_threshold) }}</span>{% endif %}</td></tr>
+    <tr><td>Express</td><td>Next working day in Lagos, 1 to 2 elsewhere</td><td class="right">{{ price(settings.shipping_express_fee) }}</td></tr>
+  </tbody>
+</table></div>
+<p>Once an order ships, its page in your account shows the carrier and tracking number, and we email you the same details.</p>
+
+<h2 id="returns">Returns and warranty</h2>
+<ul>
+  <li><strong>Changed your mind?</strong> Return an unopened product within 7 days of delivery for a full refund of its price.</li>
+  <li><strong>Arrived faulty or damaged?</strong> Tell us within 7 days and we will replace it or refund it, including delivery.</li>
+  <li><strong>12-month warranty.</strong> Every product is covered against manufacturing faults for 12 months from delivery. Accidental damage and normal wear are not covered.</li>
+</ul>
+<p>To start a return, contact us with your order number. You will find it on the order's page in <a class="link" href="/account/orders">your account</a>.</p>
+
+<h2 id="payment">Payment</h2>
+{% if payment_provider == "demo" %}
+<p>This store is running with simulated payments, so no real payment is taken. A live store takes card, bank transfer and USSD payments through Paystack.</p>
+{% else %}
+<p>Pay by card, bank transfer or USSD. Payments are processed by Paystack; your card details go straight to them and are never seen or stored by us.</p>
+{% endif %}
+<ul>
+  <li>An order holds its items for {{ config.PAYMENT_HOLD_MINUTES }} minutes while you pay. If it isn't paid by then, it is cancelled and the items go back on sale.</li>
+  <li>If a paid order is cancelled, the refund goes back to the method you paid with. Your bank decides how long it takes to show, usually a few working days.</li>
+</ul>
+
+<h2 id="orders">Orders and your account</h2>
+<ul>
+  <li><strong>Track an order</strong> from <a class="link" href="/account/orders">Orders</a> in your account.</li>
+  <li><strong>Cancel an order</strong> by contacting us with its order number before it ships. A paid order is refunded in full.</li>
+  <li><strong>Promo codes</strong> are entered in the cart. One code per order.</li>
+  <li><strong>Forgotten password?</strong> Use <a class="link" href="/forgot-password">Forgot password</a> on the sign-in page and we will email a reset link.</li>
+</ul>
+
+<h2 id="contact">Contact</h2>
+<p>{% if settings.support_email %}Email <a class="link" href="mailto:{{ settings.support_email }}">{{ settings.support_email }}</a>{% endif %}{% if settings.support_email and settings.support_phone %} or call {% elif settings.support_phone %}Call {% endif %}{% if settings.support_phone %}<a class="link" href="tel:{{ settings.support_phone | replace(' ', '') }}">{{ settings.support_phone }}</a>{% endif %}{% if settings.support_email or settings.support_phone %}, Monday to Saturday, 9am to 6pm.{% else %}Contact details have not been set for this store yet.{% endif %}</p>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "info/_layout.html" %}
+{% block article %}
+<h1 class="h1">Privacy</h1>
+<p class="lead">What Tech Shop stores about you, why, and what you can do about it.</p>
+{% if demo_mode %}<p class="notice notice-info"><span>This is a demonstration store. Please use made-up details: accounts and orders here are sample data and may be reset.</span></p>{% endif %}
+
+<h2>What we store</h2>
+<ul>
+  <li><strong>Your account:</strong> name, email address, an optional profile picture, and your password in hashed form. We cannot read your password.</li>
+  <li><strong>Your orders:</strong> what you bought, what it cost, and the delivery name, phone number and address you gave for it.</li>
+  <li><strong>What you write:</strong> product reviews, and your wishlist.</li>
+  <li><strong>Newsletter:</strong> your email address, only if you subscribe.</li>
+</ul>
+<p>We do not store card numbers or bank details. Payments are handled by our payment processor, who gives us only a reference and the result.</p>
+
+<h2>Why we store it</h2>
+<p>To deliver your orders, show you their progress, send receipts and delivery updates by email, deal with returns and refunds, and keep accounts secure. We do not sell your information or share it with advertisers.</p>
+
+<h2>Cookies and browser storage</h2>
+<p>This site uses only what it needs to work. It has no advertising or analytics trackers.</p>
+<div class="table-scroll"><table class="table">
+  <thead><tr><th scope="col">What</th><th scope="col">Purpose</th><th scope="col">Lasts</th></tr></thead>
+  <tbody>
+    <tr><td>Sign-in cookies</td><td>Keep you signed in. They cannot be read by scripts on the page.</td><td>Until you sign out, or up to 30 days</td></tr>
+    <tr><td>Security cookies</td><td>Protect forms against cross-site request forgery.</td><td>Same as sign-in</td></tr>
+    <tr><td>Browser storage</td><td>Your cart before you sign in, your theme choice, products you are comparing and recently viewed products. Stays on your device.</td><td>Until you clear it</td></tr>
+  </tbody>
+</table></div>
+
+<h2>Who else sees it</h2>
+<ul>
+  <li><strong>Payment processor</strong> (Paystack): your email address and the order amount, to take payment.</li>
+  <li><strong>Delivery carrier:</strong> the delivery name, phone number and address for your order.</li>
+  <li><strong>Email provider:</strong> your email address, to send receipts and account emails.</li>
+</ul>
+
+<h2>Your choices</h2>
+<ul>
+  <li>See and correct your details at any time in <a class="link" href="/account">your account</a>.</li>
+  <li>Unsubscribe from the newsletter by replying to any issue.</li>
+  <li>Ask us for a copy of your information, or to delete your account{% if settings.support_email %}, by emailing <a class="link" href="mailto:{{ settings.support_email }}">{{ settings.support_email }}</a>{% endif %}. Order records we are required to keep for tax and accounting are retained for as long as the law requires.</li>
+</ul>
+{% endblock %}

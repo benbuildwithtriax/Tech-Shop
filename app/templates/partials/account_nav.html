@@ -1,0 +1,7 @@
+{% from "partials/macros.html" import icon with context %}
+<nav class="side-nav" aria-label="Account">
+  <a href="/account"{% if request.path == "/account" %} aria-current="page"{% endif %}>{{ icon("user") }}Profile</a>
+  <a href="/account/orders"{% if request.path.startswith("/account/orders") %} aria-current="page"{% endif %}>{{ icon("receipt") }}Orders</a>
+  <a href="/wishlist"{% if request.path == "/wishlist" %} aria-current="page"{% endif %}>{{ icon("heart") }}Wishlist</a>
+  <button type="button" data-logout>{{ icon("logout") }}Sign out</button>
+</nav>

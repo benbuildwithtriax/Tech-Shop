@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import icon with context %}
+{% set title = "Simulated payment" %}{% set private_page = true %}
+{% block content %}
+<div class="container">
+  <div class="paycard">
+    <div class="sim-banner" role="note">{{ icon("info") }}<div><strong>This is not a real payment page.</strong> It stands in for a payment provider so the full order flow can be shown. Nothing you choose here charges anyone.</div></div>
+    <div data-demo-pay aria-live="polite"><div class="skeleton sk-block"></div></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/pages/demo-payment.js"></script>{% endblock %}
