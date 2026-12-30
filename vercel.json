@@ -1,12 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
-    "api/index.py": {
+    "wsgi.py": {
       "maxDuration": 30,
-      "excludeFiles": "{.venv,tests,e2e,docs,public,tools,scripts}/**"
+      "excludeFiles": "{tests/**,e2e/**,docs/**,public/**,tools/**,scripts/**}"
     }
   },
-  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }],
   "headers": [
     {
       "source": "/static/(fonts|catalog)/(.*)",

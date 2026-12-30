@@ -75,8 +75,8 @@ There is deliberately no front-end build. Pages arrive as complete HTML, which i
 ## Architecture
 
 ```
-api/index.py          Vercel entry point (WSGI app)
-run.py                Local entry point
+wsgi.py               WSGI entry point (Vercel, gunicorn)
+run.py                Local development server
 app/
   __init__.py         App factory: extensions, blueprints, error handling, security headers
   config.py           Every setting, read from the environment, validated at start-up
@@ -189,12 +189,12 @@ TEST_DATABASE_URL=postgresql+psycopg://user:password@localhost/techshop_test pyt
 
 ## Production
 
-Any host that runs a WSGI application works. The app object is `run:app`.
+Any host that runs a WSGI application works. The app object is `wsgi:app`.
 
 ```bash
 pip install -r requirements.txt gunicorn
 flask db upgrade
-gunicorn run:app --workers 3 --bind 0.0.0.0:8000
+gunicorn wsgi:app --workers 3 --bind 0.0.0.0:8000
 ```
 
 Checklist:
@@ -212,7 +212,7 @@ There is no asset build. Static files are served from `public/static`.
 
 ## Deploying to Vercel
 
-The repository includes [vercel.json](vercel.json) and [api/index.py](api/index.py). Static files under `public/` are served by Vercel's CDN; every other request goes to the Flask app as a serverless function.
+The repository includes [vercel.json](vercel.json) and [wsgi.py](wsgi.py), which Vercel detects as a Flask application and runs as a single function (Python 3.13, pinned in `.python-version`). Static files under `public/` are served by Vercel's CDN; every other request goes to the app.
 
 1. **Database.** Create a PostgreSQL database (Neon, Supabase or Vercel Postgres all work) and copy its *pooled* connection string. Use the `postgresql+psycopg://` scheme.
 2. **Import the repository** in Vercel. No framework preset, build command or output directory is needed.
@@ -242,7 +242,7 @@ The repository includes [vercel.json](vercel.json) and [api/index.py](api/index.
 
    Run `flask db upgrade` again whenever a release adds a migration.
 
-5. **Deploy.** Check `https://YOUR-DOMAIN/api/health`, then the shop.
+5. **Deploy.** Check `https://YOUR-DOMAIN/api/health`, then the shop. If a required setting is missing or unsafe, every page shows "Tech Shop isn't configured yet" with the names of the settings to fix, and the function log has the detail.
 
 Things that differ on Vercel:
 
@@ -283,4 +283,4 @@ To report a vulnerability, please open a private security advisory on the reposi
 - **Recommendations are simple.** "Frequently bought together" counts which products share paid orders, and stays hidden for a product until such orders exist. Related products come from the same category and brand.
 - **Catalogue pictures are illustrations** generated for the demo, not product photography.
 - **Pillow 13.0.0 has an open advisory (CVE-2026-137940) with no fixed release at the time of writing.** Image uploads are restricted to administrators, size-limited and re-encoded. Upgrade Pillow when a fix is published.
-- **Verification status.** The test suites pass on SQLite and PostgreSQL, and the Vercel entry point and production configuration checks are exercised locally. The project has not been deployed to Vercel, or run against Vercel Blob, live Paystack or a real SMTP server, as part of its test process. Treat the first deployment as a staging run.
+- **Verification status.** The test suites pass on SQLite and PostgreSQL, and the WSGI entry point and production configuration checks are exercised locally. The project has not been deployed to Vercel, or run against Vercel Blob, live Paystack or a real SMTP server, as part of its test process. Treat the first deployment as a staging run.
