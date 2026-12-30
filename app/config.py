@@ -25,7 +25,7 @@ DEFAULT_PASSWORD_HASH_METHOD = "pbkdf2:sha256"
 def _env_flag(name, default="false"):
     """Reads a true/false environment variable. One helper so every
     boolean setting parses "true"/"True"/"TRUE" the same way."""
-    return os.environ.get(name, default).lower() == "true"
+    return os.environ.get(name, default).strip().lower() == "true"
 
 
 class Config:
@@ -67,7 +67,10 @@ class Config:
     JWT_BLOCKLIST_ENABLED = True
     JWT_BLOCKLIST_TOKEN_CHECKS = ["access", "refresh"]
     JWT_TOKEN_LOCATION = ["cookies"]
-    JWT_COOKIE_SECURE = _env_flag("JWT_COOKIE_SECURE")
+    # Session cookies are sent over HTTPS only. Vercel serves nothing but
+    # HTTPS, so it is on by default there; elsewhere it must be turned on
+    # (production refuses to start without it).
+    JWT_COOKIE_SECURE = _env_flag("JWT_COOKIE_SECURE", "true" if ON_VERCEL else "false")
     # "Lax" is right while pages and API share a site, which they do.
     # Set JWT_COOKIE_SAMESITE=None only if a frontend on an unrelated
     # domain must call the API; browsers accept that only with Secure
